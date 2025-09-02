@@ -23,6 +23,7 @@ func main() {
 	log.Println("Connected to PostgreSQL!")
 
 	http.HandleFunc("/order/", handler.OrderHandler(pool))
+	http.Handle("/", http.FileServer(http.Dir("./web")))
 
 	log.Println("Order service started on :8081")
 	log.Fatal(http.ListenAndServe(":8081", nil))
