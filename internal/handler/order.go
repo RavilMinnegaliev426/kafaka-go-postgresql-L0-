@@ -19,10 +19,12 @@ func OrderHandler(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 		order, err := db.GetOrderByUID(context.Background(), pool, orderID)
 		if err != nil {
-			http.Error(w, "order not found", http.StatusNotFound)
+			http.Error(w, "order not found: "+err.Error(), http.StatusNotFound)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(order)
+		encoder := json.NewEncoder(w)
+		encoder.SetIndent("", "  ")
+		encoder.Encode(order)
 	}
 }

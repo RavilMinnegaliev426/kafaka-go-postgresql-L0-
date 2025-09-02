@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"time"
 
+	"l0/internal/handler"
+
 	"github.com/joho/godotenv"
 )
 
@@ -20,9 +22,8 @@ func main() {
 	defer pool.Close()
 	log.Println("Connected to PostgreSQL!")
 
-	http.HandleFunc("/order/", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("Order handler stub"))
-	})
+	http.HandleFunc("/order/", handler.OrderHandler(pool))
+
 	log.Println("Order service started on :8081")
 	log.Fatal(http.ListenAndServe(":8081", nil))
 }
