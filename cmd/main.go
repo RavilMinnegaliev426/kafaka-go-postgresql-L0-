@@ -2,11 +2,12 @@ package main
 
 import (
 	"context"
-	"l0/internal/db"
 	"log"
 	"net/http"
 	"time"
 
+	"l0/internal/cache"
+	"l0/internal/db"
 	"l0/internal/handler"
 
 	"github.com/joho/godotenv"
@@ -22,7 +23,18 @@ func main() {
 	defer pool.Close()
 	log.Println("Connected to PostgreSQL!")
 
-	http.HandleFunc("/order/", handler.OrderHandler(pool))
+	// Создаём кэш заказов
+	orderCache := cache.NewOrderCache(pool)
+
+	// Загружаем все заказы из БД в кэш
+	if err := orderCache.LoadFromDB(ctx); err != nil {
+		log.Printf("Ошибка при загрузке кэша: %v", err)
+	} else {
+		log.Println("Кэш успешно загружен из БД")
+	}
+
+	// Регистрируем обработчики
+	http.HandleFunc("/order/", handler.OrderHandler(pool, orderCache))
 	http.Handle("/", http.FileServer(http.Dir("./web")))
 
 	log.Println("Order service started on :8081")
