@@ -1,0 +1,39 @@
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Build artifacts
+l0.exe
+*.exe
+
+# Documentation
+README.MD
+*.md
+
+# Scripts
+*.ps1
+*.bat
+*.sh
+
+# Environment
+.env
+.env.local
+.env.example

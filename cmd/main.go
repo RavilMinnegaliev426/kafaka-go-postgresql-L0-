@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"l0/internal/cache"
@@ -35,12 +36,21 @@ func main() {
 		log.Println("Кэш успешно загружен из БД")
 	}
 
-	// Запускаем Kafka consumer
-	bgCtx, bgCancel := context.WithCancel(context.Background())
-	defer bgCancel()
-	if err := kafka.StartConsumer(bgCtx, pool, []string{"localhost:9092"}, "orders", "l0-consumer"); err != nil {
-		log.Printf("Kafka consumer error: %v", err)
-	}
+	// Запускаем Kafka consumer в отдельной горутине
+	go func() {
+		bgCtx, bgCancel := context.WithCancel(context.Background())
+		defer bgCancel()
+
+		// Получаем адрес Kafka из переменных окружения
+		kafkaBroker := os.Getenv("KAFKA_BROKER")
+		if kafkaBroker == "" {
+			kafkaBroker = "localhost:9092" // значение по умолчанию
+		}
+
+		if err := kafka.StartConsumer(bgCtx, pool, []string{kafkaBroker}, "orders", "l0-consumer"); err != nil {
+			log.Printf("Kafka consumer error: %v", err)
+		}
+	}()
 
 	// Регистрируем обработчики
 	http.HandleFunc("/order", handler.OrderHandler(pool, orderCache))
