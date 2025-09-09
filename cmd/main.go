@@ -17,18 +17,19 @@ import (
 func main() {
 	_ = godotenv.Load()
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
-	pool := db.NewPool(ctx)
+	// Инициализация БД
+	pool := db.NewPool(context.Background())
 	defer pool.Close()
 	log.Println("Connected to PostgreSQL!")
 
 	// Создаём кэш заказов
 	orderCache := cache.NewOrderCache(pool)
 
-	// Загружаем все заказы из БД в кэш
-	if err := orderCache.LoadFromDB(ctx); err != nil {
+	// Загружаем все заказы из БД в кэш с отдельным контекстом
+	cacheCtx, cacheCancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cacheCancel()
+
+	if err := orderCache.LoadFromDB(cacheCtx); err != nil {
 		log.Printf("Ошибка при загрузке кэша: %v", err)
 	} else {
 		log.Println("Кэш успешно загружен из БД")
