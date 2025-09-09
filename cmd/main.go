@@ -9,6 +9,7 @@ import (
 	"l0/internal/cache"
 	"l0/internal/db"
 	"l0/internal/handler"
+	"l0/internal/kafka"
 
 	"github.com/joho/godotenv"
 )
@@ -33,7 +34,15 @@ func main() {
 		log.Println("Кэш успешно загружен из БД")
 	}
 
+	// Запускаем Kafka consumer
+	bgCtx, bgCancel := context.WithCancel(context.Background())
+	defer bgCancel()
+	if err := kafka.StartConsumer(bgCtx, pool, []string{"localhost:9092"}, "orders", "l0-consumer"); err != nil {
+		log.Printf("Kafka consumer error: %v", err)
+	}
+
 	// Регистрируем обработчики
+	http.HandleFunc("/order", handler.OrderHandler(pool, orderCache))
 	http.HandleFunc("/order/", handler.OrderHandler(pool, orderCache))
 	http.Handle("/", http.FileServer(http.Dir("./web")))
 
