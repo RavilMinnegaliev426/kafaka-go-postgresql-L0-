@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"encoding/json"
 	"l0/internal/model"
 	"log"
 
@@ -50,8 +51,9 @@ func GetOrderByUID(ctx context.Context, pool *pgxpool.Pool, orderUID string) (*m
 		return nil, err
 	}
 
+	// items
 	rows, err := pool.Query(ctx, `
-        SELECT id, order_uid, chrt_id, track_number, price, rid, name, sale, size, total_price, nm_id, brand, status
+        SELECT order_uid, chrt_id, track_number, price, rid, name, sale, size, total_price, nm_id, brand, status
         FROM items WHERE order_uid = $1
     `, orderUID)
 	if err != nil {
@@ -63,7 +65,7 @@ func GetOrderByUID(ctx context.Context, pool *pgxpool.Pool, orderUID string) (*m
 	for rows.Next() {
 		var item model.Item
 		err := rows.Scan(
-			&item.ID, &item.OrderUID, &item.ChrtID, &item.TrackNumber, &item.Price, &item.Rid, &item.Name,
+			&item.OrderUID, &item.ChrtID, &item.TrackNumber, &item.Price, &item.Rid, &item.Name,
 			&item.Sale, &item.Size, &item.TotalPrice, &item.NmID, &item.Brand, &item.Status,
 		)
 		if err != nil {
@@ -84,12 +86,18 @@ func SaveOrder(ctx context.Context, pool *pgxpool.Pool, order *model.Order) erro
 	}
 	defer tx.Rollback(ctx)
 
+	// подготовим JSON для колонки data
+	orderJSON, err := json.Marshal(order)
+	if err != nil {
+		return err
+	}
+
 	// orders upsert
 	_, err = tx.Exec(ctx, `
 		INSERT INTO orders (
 			order_uid, track_number, entry, locale, internal_signature, customer_id,
-			delivery_service, shardkey, sm_id, date_created, oof_shard
-		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+			delivery_service, shardkey, sm_id, date_created, oof_shard, data
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
 		ON CONFLICT (order_uid) DO UPDATE SET
 			track_number=EXCLUDED.track_number,
 			entry=EXCLUDED.entry,
@@ -100,9 +108,10 @@ func SaveOrder(ctx context.Context, pool *pgxpool.Pool, order *model.Order) erro
 			shardkey=EXCLUDED.shardkey,
 			sm_id=EXCLUDED.sm_id,
 			date_created=EXCLUDED.date_created,
-			oof_shard=EXCLUDED.oof_shard
+			oof_shard=EXCLUDED.oof_shard,
+			data=EXCLUDED.data
 	`, order.OrderUID, order.TrackNumber, order.Entry, order.Locale, order.InternalSignature, order.CustomerID,
-		order.DeliveryService, order.ShardKey, order.SmID, order.DateCreated, order.OofShard)
+		order.DeliveryService, order.ShardKey, order.SmID, order.DateCreated, order.OofShard, orderJSON)
 	if err != nil {
 		return err
 	}

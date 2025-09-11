@@ -138,7 +138,7 @@ func getOrderFromDB(ctx context.Context, pool *pgxpool.Pool, orderUID string) (*
 	}
 
 	rows, err := pool.Query(ctx, `
-        SELECT id, order_uid, chrt_id, track_number, price, rid, name, sale, size, total_price, nm_id, brand, status
+        SELECT order_uid, chrt_id, track_number, price, rid, name, sale, size, total_price, nm_id, brand, status
         FROM items WHERE order_uid = $1
     `, orderUID)
 	if err != nil {
@@ -149,7 +149,7 @@ func getOrderFromDB(ctx context.Context, pool *pgxpool.Pool, orderUID string) (*
 	for rows.Next() {
 		var item model.Item
 		err := rows.Scan(
-			&item.ID, &item.OrderUID, &item.ChrtID, &item.TrackNumber, &item.Price, &item.Rid, &item.Name,
+			&item.OrderUID, &item.ChrtID, &item.TrackNumber, &item.Price, &item.Rid, &item.Name,
 			&item.Sale, &item.Size, &item.TotalPrice, &item.NmID, &item.Brand, &item.Status,
 		)
 		if err != nil {

@@ -8,10 +8,12 @@ import (
 	"l0/internal/model"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/segmentio/kafka-go"
 )
 
 func OrderHandler(pool *pgxpool.Pool, orderCache *cache.OrderCache) http.HandlerFunc {
@@ -27,11 +29,30 @@ func OrderHandler(pool *pgxpool.Pool, orderCache *cache.OrderCache) http.Handler
 				http.Error(w, "order_uid is required", http.StatusBadRequest)
 				return
 			}
-			if err := db.SaveOrder(r.Context(), pool, &order); err != nil {
-				http.Error(w, "failed to save order: "+err.Error(), http.StatusInternalServerError)
-				return
+			// Отправка заказа в Kafka
+			kafkaBroker := os.Getenv("KAFKA_BROKER")
+			if kafkaBroker == "" {
+				kafkaBroker = "kafka:29092" // значение по умолчанию для docker-compose
 			}
-			// По твоему правилу, в кэш добавим только при втором запросе GET
+			writer := kafka.NewWriter(kafka.WriterConfig{
+				Brokers:  []string{kafkaBroker},
+				Topic:    "orders",
+				Balancer: &kafka.LeastBytes{},
+			})
+			defer writer.Close()
+
+			value, _ := json.Marshal(order)
+			msg := kafka.Message{
+				Key:   []byte(order.OrderUID),
+				Value: value,
+			}
+			err := writer.WriteMessages(r.Context(), msg)
+			if err != nil {
+				log.Printf("Ошибка отправки заказа в Kafka: %v", err)
+			} else {
+				log.Printf("Заказ %s успешно отправлен в Kafka", order.OrderUID)
+			}
+			//  в кэш добавим только при втором запросе GET
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(map[string]string{"status": "saved", "order_uid": order.OrderUID})
 			return
