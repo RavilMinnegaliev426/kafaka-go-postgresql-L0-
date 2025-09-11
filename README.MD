@@ -13,11 +13,11 @@
     - Создать новый заказ (bash консоль)  
    curl -X POST http://localhost:8081/order/ -H "Content-Type: application/json" --data-binary "@model.json"  
    4. **Посмотреть логи (в том числе kafka)**  
-      docker-compose logs app  
+    - docker-compose logs app  
    5. unit тесты на cash и handler  
-      go test ./...   
+    - go test ./...   
    6. **Остановите сервисы**  
-     docker-compose down  
+    - docker-compose down  
   
 ### Доступные сервисы:  
 - **Веб-интерфейс**: http://localhost:8081  
