@@ -91,4 +91,3 @@ func main() {
 
 	log.Println("Сообщение успешно отправлено в Kafka!")
 }
-
