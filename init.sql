@@ -1,7 +1,6 @@
 -- Создание таблицы заказов
 CREATE TABLE IF NOT EXISTS orders (
-    id SERIAL PRIMARY KEY,
-    order_uid VARCHAR(255) UNIQUE NOT NULL,
+    order_uid VARCHAR(255) PRIMARY KEY,
     track_number VARCHAR(255),
     entry VARCHAR(255),
     locale VARCHAR(10),
@@ -18,8 +17,7 @@ CREATE TABLE IF NOT EXISTS orders (
 
 -- Создание таблицы доставки
 CREATE TABLE IF NOT EXISTS delivery (
-    id SERIAL PRIMARY KEY,
-    order_uid VARCHAR(255) NOT NULL,
+    order_uid VARCHAR(255) PRIMARY KEY,
     name VARCHAR(255),
     phone VARCHAR(255),
     zip VARCHAR(255),
@@ -32,8 +30,7 @@ CREATE TABLE IF NOT EXISTS delivery (
 
 -- Создание таблицы платежей
 CREATE TABLE IF NOT EXISTS payment (
-    id SERIAL PRIMARY KEY,
-    order_uid VARCHAR(255) NOT NULL,
+    order_uid VARCHAR(255) PRIMARY KEY,
     transaction VARCHAR(255),
     request_id VARCHAR(255),
     currency VARCHAR(10),
@@ -49,9 +46,8 @@ CREATE TABLE IF NOT EXISTS payment (
 
 -- Создание таблицы товаров
 CREATE TABLE IF NOT EXISTS items (
-    id SERIAL PRIMARY KEY,
     order_uid VARCHAR(255) NOT NULL,
-    chrt_id INTEGER,
+    chrt_id INTEGER NOT NULL,
     track_number VARCHAR(255),
     price INTEGER,
     rid VARCHAR(255),
@@ -62,6 +58,7 @@ CREATE TABLE IF NOT EXISTS items (
     nm_id INTEGER,
     brand VARCHAR(255),
     status INTEGER,
+    PRIMARY KEY (order_uid, chrt_id),
     FOREIGN KEY (order_uid) REFERENCES orders(order_uid) ON DELETE CASCADE
 );
 
@@ -70,10 +67,6 @@ CREATE INDEX IF NOT EXISTS idx_orders_order_uid ON orders(order_uid);
 CREATE INDEX IF NOT EXISTS idx_delivery_order_uid ON delivery(order_uid);
 CREATE INDEX IF NOT EXISTS idx_payment_order_uid ON payment(order_uid);
 CREATE INDEX IF NOT EXISTS idx_items_order_uid ON items(order_uid);
-
--- Уникальные индексы для UPSERT по order_uid в delivery и payment
-CREATE UNIQUE INDEX IF NOT EXISTS delivery_order_uid_unique ON delivery(order_uid);
-CREATE UNIQUE INDEX IF NOT EXISTS payment_order_uid_unique ON payment(order_uid);
 
 -- Вставка тестовых данных
 INSERT INTO orders (order_uid, track_number, entry, locale, internal_signature, customer_id, delivery_service, shardkey, sm_id, date_created, oof_shard, data) VALUES 
