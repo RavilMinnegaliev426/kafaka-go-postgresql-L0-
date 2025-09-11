@@ -49,6 +49,8 @@ func OrderHandler(pool *pgxpool.Pool, orderCache *cache.OrderCache) http.Handler
 			err := writer.WriteMessages(r.Context(), msg)
 			if err != nil {
 				log.Printf("Ошибка отправки заказа в Kafka: %v", err)
+			} else {
+				log.Printf("Заказ %s успешно отправлен в Kafka", order.OrderUID)
 			}
 			//  в кэш добавим только при втором запросе GET
 			w.Header().Set("Content-Type", "application/json")

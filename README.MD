@@ -12,12 +12,12 @@
    curl http://localhost:8081/order/1111 // test заказы
    curl http://localhost:8081/order/sadfsd // test заказы
 
-   - Создать новый заказ
+   - Создать новый заказ (bash консоль)
    curl -X POST http://localhost:8081/order/ -H "Content-Type: application/json" --data-binary "@model.json"
-   4. Посмотреть логи (в том числе kafka)
+    4. **Посмотреть логи (в том числе kafka)**
       docker-compose logs app
 
-    4. **Остановите сервисы**
+    5. **Остановите сервисы**
    docker-compose down
 
 ### Доступные сервисы:
