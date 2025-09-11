@@ -6,12 +6,12 @@
     - Веб-интерфейс: http://localhost:8081  
    3. **Протестируйте API**  
     - Получить тестовый заказ  
-   curl http://localhost:8081/order/b563feb7b2b84b6test  
-   curl http://localhost:8081/order/1111 // test заказы  
-   curl http://localhost:8081/order/sadfsd // test заказы  
+    - curl http://localhost:8081/order/b563feb7b2b84b6test  
+    - curl http://localhost:8081/order/1111 // test заказы  
+    - curl http://localhost:8081/order/sadfsd // test заказы  
   
     - Создать новый заказ (bash консоль)  
-   curl -X POST http://localhost:8081/order/ -H "Content-Type: application/json" --data-binary "@model.json"  
+    - curl -X POST http://localhost:8081/order/ -H "Content-Type: application/json" --data-binary "@model.json"  
    4. **Посмотреть логи (в том числе kafka)**  
     - docker-compose logs app  
    5. unit тесты на cash и handler  
